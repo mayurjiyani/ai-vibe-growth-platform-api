@@ -1,0 +1,334 @@
+{
+  "info": {
+    "name": "AI Vibe Growth Platform API",
+    "description": "Marketing Intelligence API with campaign performance metrics and natural language prompt parsing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "value",
+        "value": "dev-api-key-12345",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Campaigns",
+      "item": [
+        {
+          "name": "List Campaigns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["campaigns"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "disabled": true
+                },
+                {
+                  "key": "dateFrom",
+                  "value": "2025-10-01",
+                  "disabled": true
+                },
+                {
+                  "key": "dateTo",
+                  "value": "2025-10-19",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Active Campaigns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns?status=active",
+              "host": ["{{baseUrl}}"],
+              "path": ["campaigns"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Paused Campaigns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns?status=paused",
+              "host": ["{{baseUrl}}"],
+              "path": ["campaigns"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "paused"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Campaign by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/cmp_001",
+              "host": ["{{baseUrl}}"],
+              "path": ["campaigns", "cmp_001"]
+            }
+          }
+        },
+        {
+          "name": "Campaigns with Date Filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns?dateFrom=2025-10-01&dateTo=2025-10-15",
+              "host": ["{{baseUrl}}"],
+              "path": ["campaigns"],
+              "query": [
+                {
+                  "key": "dateFrom",
+                  "value": "2025-10-01"
+                },
+                {
+                  "key": "dateTo",
+                  "value": "2025-10-15"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Metrics",
+      "item": [
+        {
+          "name": "Get Metrics Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/metrics/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["metrics", "summary"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Ingest Event Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campaignId\": \"cmp_001\",\n  \"stats\": {\n    \"date\": \"2025-11-01\",\n    \"impressions\": 150000,\n    \"clicks\": 3000,\n    \"conversions\": 225,\n    \"spend\": 600.50\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["events"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Intent",
+      "item": [
+        {
+          "name": "Top Campaigns by CTR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"show top campaigns by ctr\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/intent/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["intent", "query"]
+            }
+          }
+        },
+        {
+          "name": "List Paused Campaigns",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"list paused campaigns\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/intent/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["intent", "query"]
+            }
+          }
+        },
+        {
+          "name": "Best Performing Campaign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"best performing campaign\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/intent/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["intent", "query"]
+            }
+          }
+        },
+        {
+          "name": "Last 7 Days Top CTR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"show top campaigns by ctr last 7 days\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/intent/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["intent", "query"]
+            }
+          }
+        },
+        {
+          "name": "Worst CVR This Week",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"worst cvr campaigns this week\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/intent/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["intent", "query"]
+            }
+          }
+        },
+        {
+          "name": "Top 10 Active Campaigns Last 30 Days",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"show top 10 active campaigns by conversions last 30 days\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/intent/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["intent", "query"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}

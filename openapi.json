@@ -1,0 +1,722 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/campaigns": {
+      "get": {
+        "operationId": "CampaignsController_findAll",
+        "summary": "List campaigns",
+        "description": "Get all campaigns with optional filters and pagination",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "active",
+                "paused"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2025-10-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2025-10-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campaigns retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCampaignsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "401": {
+            "description": "Invalid or missing API key"
+          }
+        },
+        "tags": [
+          "campaigns"
+        ],
+        "security": [
+          {
+            "api-key": []
+          }
+        ]
+      }
+    },
+    "/campaigns/{id}": {
+      "get": {
+        "operationId": "CampaignsController_findOne",
+        "summary": "Get campaign by ID",
+        "description": "Get detailed campaign information including metrics series",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Campaign ID",
+            "schema": {
+              "example": "cmp_001",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campaign details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key"
+          },
+          "404": {
+            "description": "Campaign not found"
+          }
+        },
+        "tags": [
+          "campaigns"
+        ],
+        "security": [
+          {
+            "api-key": []
+          }
+        ]
+      }
+    },
+    "/events": {
+      "post": {
+        "operationId": "EventsController_createEvent",
+        "summary": "Ingest event data",
+        "description": "Add or update daily statistics for a campaign",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Event ingested successfully"
+          },
+          "400": {
+            "description": "Invalid event data"
+          },
+          "401": {
+            "description": "Invalid or missing API key"
+          },
+          "404": {
+            "description": "Campaign not found"
+          }
+        },
+        "tags": [
+          "events"
+        ],
+        "security": [
+          {
+            "api-key": []
+          }
+        ]
+      }
+    },
+    "/metrics/summary": {
+      "get": {
+        "operationId": "MetricsController_getSummary",
+        "summary": "Get metrics summary",
+        "description": "Get aggregated metrics including totals, averages, and best/worst performers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Metrics summary retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key"
+          }
+        },
+        "tags": [
+          "metrics"
+        ],
+        "security": [
+          {
+            "api-key": []
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "summary": "Health check",
+        "description": "Get service health status with uptime, p95 latency, and error rate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Health status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/stream": {
+      "get": {
+        "operationId": "HealthController_streamHealth",
+        "summary": "Health stream (SSE)",
+        "description": "Server-Sent Events stream that emits health snapshots every 10 seconds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Health event stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStreamEventDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/intent/query": {
+      "post": {
+        "operationId": "IntentController_query",
+        "summary": "Query campaigns with natural language",
+        "description": "Convert natural language prompts into structured campaign queries without external AI",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntentQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Query executed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentQueryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unable to parse prompt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "error": "Unable to parse prompt",
+                    "details": [
+                      "Could not understand the query intent"
+                    ],
+                    "hints": [
+                      "Try: \"show top campaigns by ctr\"",
+                      "Try: \"list paused campaigns\"",
+                      "Try: \"best performing campaign\"",
+                      "Try: \"campaigns from last 7 days\""
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key"
+          }
+        },
+        "tags": [
+          "intent"
+        ],
+        "security": [
+          {
+            "api-key": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "AI Vibe Growth Platform API",
+    "description": "Marketing Intelligence API with campaign performance metrics and natural language prompt parsing",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "api-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "API key for authentication"
+      }
+    },
+    "schemas": {
+      "DailyStatsDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2025-10-01"
+          },
+          "impressions": {
+            "type": "number",
+            "example": 120000
+          },
+          "clicks": {
+            "type": "number",
+            "example": 2400
+          },
+          "conversions": {
+            "type": "number",
+            "example": 180
+          },
+          "spend": {
+            "type": "number",
+            "example": 450.25
+          }
+        },
+        "required": [
+          "date",
+          "impressions",
+          "clicks",
+          "conversions",
+          "spend"
+        ]
+      },
+      "KPIsDto": {
+        "type": "object",
+        "properties": {
+          "ctr": {
+            "type": "number",
+            "example": 0.02,
+            "description": "Click-through rate (clicks / impressions)"
+          },
+          "cvr": {
+            "type": "number",
+            "example": 0.075,
+            "description": "Conversion rate (conversions / clicks)"
+          },
+          "cpc": {
+            "type": "number",
+            "example": 0.1875,
+            "description": "Cost per click (spend / clicks)"
+          },
+          "cpa": {
+            "type": "number",
+            "example": 2.5,
+            "description": "Cost per acquisition (spend / conversions)"
+          }
+        },
+        "required": [
+          "ctr",
+          "cvr",
+          "cpc",
+          "cpa"
+        ]
+      },
+      "CampaignResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cmp_123"
+          },
+          "name": {
+            "type": "string",
+            "example": "App Install – India"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "meta",
+              "google",
+              "x",
+              "linkedin"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2025-09-15T00:00:00Z"
+          },
+          "stats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyStatsDto"
+            }
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/KPIsDto"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "channel",
+          "createdAt",
+          "stats",
+          "kpis"
+        ]
+      },
+      "PaginatedCampaignsResponseDto": {
+        "type": "object",
+        "properties": {
+          "campaigns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 100
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "campaigns",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "CreateEventDto": {
+        "type": "object",
+        "properties": {
+          "campaignId": {
+            "type": "string",
+            "example": "cmp_123"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/DailyStatsDto"
+          }
+        },
+        "required": [
+          "campaignId",
+          "stats"
+        ]
+      },
+      "MetricsSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalImpressions": {
+            "type": "number",
+            "example": 5000000,
+            "description": "Total impressions across all campaigns"
+          },
+          "totalClicks": {
+            "type": "number",
+            "example": 100000,
+            "description": "Total clicks across all campaigns"
+          },
+          "totalConversions": {
+            "type": "number",
+            "example": 7500,
+            "description": "Total conversions across all campaigns"
+          },
+          "totalSpend": {
+            "type": "number",
+            "example": 25000.5,
+            "description": "Total spend across all campaigns"
+          },
+          "averageCTR": {
+            "type": "number",
+            "example": 0.02,
+            "description": "Average CTR"
+          },
+          "averageCVR": {
+            "type": "number",
+            "example": 0.075,
+            "description": "Average CVR"
+          },
+          "averageCPC": {
+            "type": "number",
+            "example": 0.25,
+            "description": "Average CPC"
+          },
+          "averageCPA": {
+            "type": "number",
+            "example": 3.33,
+            "description": "Average CPA"
+          },
+          "bestCTR": {
+            "type": "object",
+            "example": {
+              "id": "cmp_001",
+              "name": "App Install – India",
+              "ctr": 0.025
+            },
+            "description": "Campaign with best CTR"
+          },
+          "bestCVR": {
+            "type": "object",
+            "example": {
+              "id": "cmp_001",
+              "name": "App Install – India",
+              "cvr": 0.09
+            },
+            "description": "Campaign with best CVR"
+          },
+          "worstCTR": {
+            "type": "object",
+            "example": {
+              "id": "cmp_003",
+              "name": "Lead Generation – UK",
+              "ctr": 0.015
+            },
+            "description": "Campaign with worst CTR"
+          },
+          "worstCVR": {
+            "type": "object",
+            "example": {
+              "id": "cmp_003",
+              "name": "Lead Generation – UK",
+              "cvr": 0.05
+            },
+            "description": "Campaign with worst CVR"
+          }
+        },
+        "required": [
+          "totalImpressions",
+          "totalClicks",
+          "totalConversions",
+          "totalSpend",
+          "averageCTR",
+          "averageCVR",
+          "averageCPC",
+          "averageCPA",
+          "bestCTR",
+          "bestCVR",
+          "worstCTR",
+          "worstCVR"
+        ]
+      },
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok",
+            "description": "Service status"
+          },
+          "uptime": {
+            "type": "number",
+            "example": 3600,
+            "description": "Uptime in seconds"
+          },
+          "p95Latency": {
+            "type": "number",
+            "example": 45,
+            "description": "P95 latency in milliseconds"
+          },
+          "errorRate": {
+            "type": "number",
+            "example": 0.001,
+            "description": "Error rate (5xx errors / total requests)"
+          },
+          "totalRequests": {
+            "type": "number",
+            "example": 1000,
+            "description": "Total requests tracked"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2025-10-19T10:30:00.000Z",
+            "description": "Timestamp of health check"
+          }
+        },
+        "required": [
+          "status",
+          "uptime",
+          "p95Latency",
+          "errorRate",
+          "totalRequests",
+          "timestamp"
+        ]
+      },
+      "HealthStreamEventDto": {
+        "type": "object",
+        "properties": {
+          "uptime": {
+            "type": "number",
+            "example": 3600,
+            "description": "Uptime in seconds"
+          },
+          "p95Latency": {
+            "type": "number",
+            "example": 45,
+            "description": "P95 latency in milliseconds"
+          },
+          "errorRate": {
+            "type": "number",
+            "example": 0.001,
+            "description": "Error rate"
+          },
+          "totalRequests": {
+            "type": "number",
+            "example": 1000,
+            "description": "Total requests tracked"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2025-10-19T10:30:00.000Z",
+            "description": "Event timestamp"
+          }
+        },
+        "required": [
+          "uptime",
+          "p95Latency",
+          "errorRate",
+          "totalRequests",
+          "timestamp"
+        ]
+      },
+      "IntentQueryDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "show top campaigns by ctr last 7 days",
+            "description": "Natural language prompt to query campaigns"
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      },
+      "IntentQueryResponseDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "show top campaigns by ctr last 7 days",
+            "description": "Original prompt"
+          },
+          "intent": {
+            "type": "object",
+            "example": {
+              "sortBy": "ctr",
+              "sortOrder": "desc",
+              "limit": 5,
+              "dateFrom": "2025-10-12",
+              "dateTo": "2025-10-19"
+            },
+            "description": "Parsed intent from the prompt"
+          },
+          "results": {
+            "type": "array",
+            "description": "Campaign results matching the query"
+          },
+          "count": {
+            "type": "number",
+            "example": 5,
+            "description": "Number of results returned"
+          }
+        },
+        "required": [
+          "prompt",
+          "intent",
+          "results",
+          "count"
+        ]
+      }
+    }
+  }
+}
